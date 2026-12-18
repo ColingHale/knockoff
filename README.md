@@ -187,3 +187,32 @@ This snapshot is released under [FSL-1.1-MIT](LICENSE) (each version converts to
 MIT two years after its release). Knockoff is no longer developed as an
 open-source project: active work happens in a private repository, and future
 versions are not published here.
+
+
+## Rate Limiting
+
+Token-bucket algorithm via Bucket4j.
+
+### Default Limits
+| Tier | Rate | Burst | Scope |
+|------|------|-------|-------|
+| Anonymous | 30/min | 5 | IP address |
+| Authenticated | 600/min | 20 | User ID |
+| Admin | 3000/min | 50 | User ID |
+
+### Custom limit on one endpoint
+```java
+@RateLimit(key = "userId", capacity = 10, refill = "10s")
+@PostMapping("/api/v1/items/bulk")
+public BulkResponse bulkCreate(@RequestBody List<ItemCreate> requests) {
+    // ...
+}
+```
+
+### Response when throttled
+```
+HTTP/1.1 429 Too Many Requests
+Retry-After: 6
+X-RateLimit-Limit: 10
+X-RateLimit-Remaining: 0
+```
